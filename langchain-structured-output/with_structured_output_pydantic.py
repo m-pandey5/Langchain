@@ -1,11 +1,21 @@
+import os
+from pathlib import Path
+
 from langchain_openai import ChatOpenAI
 from dotenv import load_dotenv
-from typing import TypedDict, Annotated, Optional, Literal
+from typing import Optional, Literal
 from pydantic import BaseModel, Field
 
 load_dotenv()
+load_dotenv(Path(__file__).resolve().parents[1] / "langchain-models" / ".env")
 
-model = ChatOpenAI()
+if not os.getenv("OPENAI_API_KEY"):
+    raise RuntimeError(
+        "OPENAI_API_KEY is not set. Add it to a .env file at the workspace root "
+        "or export it in your shell before running this script."
+    )
+
+model = ChatOpenAI(model="gpt-4o-mini")
 
 # schema
 class Review(BaseModel):
@@ -18,7 +28,7 @@ class Review(BaseModel):
     name: Optional[str] = Field(default=None, description="Write the name of the reviewer")
     
 
-structured_model = model.with_structured_output(Review)
+structured_model = model.with_structured_output(Review, method="json_schema")
 
 result = structured_model.invoke("""I recently upgraded to the Samsung Galaxy S24 Ultra, and I must say, it’s an absolute powerhouse! The Snapdragon 8 Gen 3 processor makes everything lightning fast—whether I’m gaming, multitasking, or editing photos. The 5000mAh battery easily lasts a full day even with heavy use, and the 45W fast charging is a lifesaver.
 
