@@ -9,7 +9,3 @@ __pycache__/
 *.py[cod]
 
 .DS_Store
-
-langchain-models/
-langchain-prompts/
-langchain-structured-output/
