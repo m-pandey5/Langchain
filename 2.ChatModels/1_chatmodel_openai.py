@@ -1,10 +1,18 @@
+import os
+
 from langchain_openai import ChatOpenAI
 from dotenv import load_dotenv
 
 load_dotenv()
 
-model = ChatOpenAI(model='gpt-4', temperature=1.5, max_completion_tokens=10)
+if not os.getenv("OPENAI_API_KEY"):
+    raise RuntimeError(
+        "OPENAI_API_KEY is not set. Add it to a .env file at the project root "
+        "or export it in your shell before running this script."
+    )
 
-result = model.invoke("Write a 5 line poem on cricket")
+model = ChatOpenAI(model='gpt-4o-mini', temperature=1.0, max_completion_tokens=100)
+
+result = model.invoke("Write exactly 5 lines of poetry about cricket.")
 
 print(result.content)
